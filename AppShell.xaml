@@ -3,8 +3,25 @@
     x:Class="MoveisMedeirosMobile.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:MoveisMedeirosMobile"
-    Title="MoveisMedeirosMobile">
+    xmlns:views="clr-namespace:MoveisMedeirosMobile.Views"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.TabBarBackgroundColor="White"
+    Shell.TabBarTitleColor="#9E0B22"
+    Shell.TabBarUnselectedColor="#64748B"
+    Shell.TabBarForegroundColor="#9E0B22">
+
+    <TabBar>
+        <ShellContent Title="Início"
+                      Route="inicio"
+                      ContentTemplate="{DataTemplate views:InicioPage}" />
+
+        <ShellContent Title="Obras"
+                      Route="obras"
+                      ContentTemplate="{DataTemplate views:ObrasPage}" />
+
+        <ShellContent Title="Ocorrências"
+                      Route="ocorrencias"
+                      ContentTemplate="{DataTemplate views:OcorrenciasPage}" />
 
     <ShellContent
         Title="Home"
