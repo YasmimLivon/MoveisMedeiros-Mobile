@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MoveisMedeirosMobile.ViewModels"
+             x:Class="MoveisMedeirosMobile.Views.OcorrenciasPage"
+             x:DataType="vm:OcorrenciasViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, *">
+       
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="16,14" BackgroundColor="White">
+            <Border BackgroundColor="#C8102E" StrokeShape="RoundRectangle 8" StrokeThickness="0" WidthRequest="34" HeightRequest="34">
+                <Label Text="M" TextColor="White" FontAttributes="Bold" FontSize="16" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="10,0,0,0">
+                <Label Text="Móveis Medeiros" FontAttributes="Bold" FontSize="15" TextColor="#0F172A" />
+                <Label Text="MONTAGEM &amp; OBRAS" FontSize="9" FontAttributes="Bold" TextColor="#C8102E" />
+            </VerticalStackLayout>
+            <Border Grid.Column="2" BackgroundColor="#991B1B" StrokeShape="RoundRectangle 18" StrokeThickness="0" WidthRequest="34" HeightRequest="34">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SairCommand}" />
+                </Border.GestureRecognizers>
+                <Image Source="iconepessoabranco.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding Carregando}" Command="{Binding CarregarCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16" Spacing="14">
+
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="← Voltar para Obras" FontSize="12" TextColor="#64748B" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding VoltarObrasCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <Border Grid.Column="1" BackgroundColor="#FEE2E2" StrokeShape="RoundRectangle 6" StrokeThickness="0" Padding="8,3">
+                            <Label Text="INTERVENÇÃO EM CAMPO" FontSize="9" FontAttributes="Bold" TextColor="#B91C1C" />
+                        </Border>
+                    </Grid>
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                        <Image Source="mecanicovermelho.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                        <Label Text="Correção de Ocorrência" FontSize="12" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <Border IsVisible="{Binding SemOcorrencias}" BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="24">
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                            <Image Source="certo.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label Text="Nenhuma ocorrência pendente!" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" HorizontalTextAlignment="Center" />
+                            <Label Text="Todas as montagens estão operando dentro do cronograma." FontSize="13" TextColor="#64748B" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <VerticalStackLayout IsVisible="{Binding TemOcorrenciaSelecionada}" Spacing="14">
+
+                        <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="10,2">
+                            <Picker ItemsSource="{Binding OcorrenciasPendentes}"
+                                    ItemDisplayBinding="{Binding ResumoPicker}"
+                                    SelectedItem="{Binding OcorrenciaSelecionada}"
+                                    TextColor="#0F172A"
+                                    FontSize="12" />
+                        </Border>
+
+                        <Border BackgroundColor="White" Stroke="#FECACA" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
+                            <VerticalStackLayout Spacing="10">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Label Text="● Ocorrência Registrada" FontSize="14" FontAttributes="Bold" TextColor="#0F172A" />
+                                    <Border Grid.Column="1" BackgroundColor="#FEE2E2" StrokeShape="RoundRectangle 8" StrokeThickness="0" Padding="8,3">
+                                        <Label Text="Avaria Crítica em Montagem" FontSize="10" FontAttributes="Bold" TextColor="#B91C1C" />
+                                    </Border>
+                                </Grid>
+
+                                <Border BackgroundColor="#F8FAFC" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="10">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="PONTO / LOCAL IDENTIFICADO" FontSize="10" FontAttributes="Bold" TextColor="#64748B" />
+                                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                            <Image Source="portavermelha.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                            <Label Text="{Binding OcorrenciaSelecionada.PontoLocal}" FontSize="13" FontAttributes="Bold" TextColor="#C8102E" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+
+                                <Border BackgroundColor="#F8FAFC" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="10">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="DESCRIÇÃO DA FALHA TÉCNICA" FontSize="10" FontAttributes="Bold" TextColor="#64748B" />
+                                        <Label Text="{Binding OcorrenciaSelecionada.DescricaoFalha}" FontSize="13" TextColor="#334155" />
+                                    </VerticalStackLayout>
+                                </Border>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                        <Image Source="credencialcinza.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                        <Label Text="{Binding OcorrenciaSelecionada.AutorTexto}" FontSize="11" FontAttributes="Bold" TextColor="#64748B" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+
+                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                        <Image Source="prazo.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                        <Label Text="{Binding OcorrenciaSelecionada.PrazoTexto}" FontSize="11" FontAttributes="Bold" TextColor="#64748B" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
+                            <VerticalStackLayout Spacing="12">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Label Text="Solução Técnica &amp; Liberação" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" />
+                                    <Border Grid.Column="1" BackgroundColor="#DBEAFE" StrokeShape="RoundRectangle 8" StrokeThickness="0" Padding="8,3">
+                                        <Label Text="Fase 2 de 2" FontSize="10" FontAttributes="Bold" TextColor="#1D4ED8" />
+                                    </Border>
+                                </Grid>
+
+                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <Image Source="correcao.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                    <Label Text="Responsável pela Correção" FontSize="12" FontAttributes="Bold" TextColor="#334155" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                
+                                <Border BackgroundColor="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,0">
+                                    <Picker ItemsSource="{Binding Montadores}"
+                                            ItemDisplayBinding="{Binding Nome}"
+                                            SelectedItem="{Binding ResponsavelSelecionado}"
+                                            TextColor="#0F172A"
+                                            FontSize="13" />
+                                </Border>
+
+                                <Label Text="📅 Prazo / Data da Execução" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                                <Border BackgroundColor="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,2">
+                                    <DatePicker Date="{Binding PrazoExecucao}" Format="dd/MM/yyyy" TextColor="#0F172A" FontSize="13" />
+                                </Border>
+                                
+                                <Label Text="Veículo" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                                <Border BackgroundColor="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,0">
+                                    <Picker ItemsSource="{Binding VeiculosDisponiveis}"
+                                            SelectedItem="{Binding VeiculoSelecionado}"
+                                            TextColor="#0F172A"
+                                            FontSize="13" />
+                                </Border>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                        <Image Source="cameracinza.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                        <Label Text="Foto do Serviço Corrigido" FontSize="12" FontAttributes="Bold" TextColor="#334155" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <Label Grid.Column="1" Text="Evidência Obrigatória" FontSize="11" FontAttributes="Bold" TextColor="#15803D" />
+                                </Grid>
+
+                                <Border BackgroundColor="#F1F5F9" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 10" HeightRequest="140">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding CapturarFotoCorrecaoCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid>
+                                        <VerticalStackLayout IsVisible="{Binding TemFotoCorrigida, Converter={x:Null}}" HorizontalOptions="Center" VerticalOptions="Center" Spacing="4">
+                                            <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                                <Image Source="cameracinza.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                                <Label Text="Toque para anexar foto do serviço corrigido" FontSize="12" FontAttributes="Bold" TextColor="#334155" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                        <Image IsVisible="{Binding TemFotoCorrigida}" Source="{Binding FotoServicoCorrigidoLocal}" Aspect="AspectFill" />
+                                        <Border BackgroundColor="#15803D" StrokeShape="RoundRectangle 6" StrokeThickness="0" Padding="8,3" HorizontalOptions="Start" VerticalOptions="Start" Margin="8">
+                                            <Label Text="✓ Peça Substituída / Alinhada" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                                        </Border>
+                                        <Border BackgroundColor="#0F172A" StrokeShape="RoundRectangle 6" StrokeThickness="0" Padding="8,4" HorizontalOptions="End" VerticalOptions="End" Margin="8">
+
+                                            <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                                <Image Source="cameracinza.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                                <Label Text="Alterar / Nova foto" FontSize="10" FontAttributes="Bold" TextColor="white" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                            
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <Image Source="folha.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                    <Label Text="Descrição do que foi feito" FontSize="12" FontAttributes="Bold" TextColor="#334155" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                
+                                <Border BackgroundColor="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10">
+                                    <Editor Text="{Binding DescricaoFeito}"
+                                            Placeholder="Ex: Substituição da régua ripada frontal danificada por peça sobressalente..."
+                                            PlaceholderColor="#94A3B8"
+                                            TextColor="#0F172A"
+                                            FontSize="13"
+                                            HeightRequest="90" />
+                                </Border>
+
+                                <Button Text="✓ Enviar Feedback e Atualizar Status"
+                                        Command="{Binding EnviarFeedbackCommand}"
+                                        BackgroundColor="#15803D"
+                                        TextColor="White"
+                                        FontAttributes="Bold"
+                                        FontSize="14"
+                                        CornerRadius="10"
+                                        HeightRequest="48" />
+
+                                <Label Text="● Restaura o status da obra para Concluída / Verde" FontSize="11" TextColor="#15803D" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

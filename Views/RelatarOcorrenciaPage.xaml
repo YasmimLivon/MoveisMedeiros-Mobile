@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MoveisMedeirosMobile.ViewModels"
+             x:Class="MoveisMedeirosMobile.Views.RelatarOcorrenciaPage"
+             x:DataType="vm:RelatarOcorrenciaViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, *">
+       
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="16,14" BackgroundColor="White">
+            <Border BackgroundColor="Transparent" StrokeThickness="0" Padding="4">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding VoltarCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="←" FontSize="22" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+            </Border>
+            <Label Grid.Column="1" Text="Relatar Ocorrência" FontAttributes="Bold" FontSize="17" TextColor="#0F172A" VerticalOptions="Center" Margin="10,0,0,0" />
+            <Border Grid.Column="2" BackgroundColor="#991B1B" StrokeShape="RoundRectangle 18" StrokeThickness="0" WidthRequest="34" HeightRequest="34">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SairCommand}" />
+                </Border.GestureRecognizers>
+                <Image Source="iconepessoabranco.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16" Spacing="14">
+
+                <Grid ColumnDefinitions="*, Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="VISTORIA DE CAMPO" FontSize="10" FontAttributes="Bold" TextColor="#64748B" />
+                        <Label Text="Divergência em Canteiro" FontSize="18" FontAttributes="Bold" TextColor="#0F172A" />
+                    </VerticalStackLayout>
+                    <Border Grid.Column="1" BackgroundColor="#FEE2E2" StrokeShape="RoundRectangle 8" StrokeThickness="0" Padding="8,4" VerticalOptions="Center">
+                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                            <Image Source="atencaovermelho.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                            <Label Text="AÇÃO IMEDIATA" FontSize="10" FontAttributes="Bold" TextColor="#B91C1C" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Label Text="{Binding ClienteNome}" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" />
+                            <Border Grid.Column="1" BackgroundColor="#DBEAFE" StrokeShape="RoundRectangle 10" StrokeThickness="0" Padding="8,3" VerticalOptions="Start">
+                                <Label Text="● Em Montagem" FontSize="10" FontAttributes="Bold" TextColor="#1D4ED8" />
+                            </Border>
+                        </Grid>
+                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                            <Image Source="atencaovermelho.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                            <Label Text="{Binding Endereco}" FontSize="12" FontAttributes="Bold" TextColor="#64748B" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Label Text="Evidência Fotográfica do Problema" FontSize="13" FontAttributes="Bold" TextColor="#0F172A" />
+                            <Border Grid.Column="1" BackgroundColor="#FEE2E2" StrokeShape="RoundRectangle 6" StrokeThickness="0" Padding="6,2">
+                                <Label Text="Obrigatório" FontSize="10" FontAttributes="Bold" TextColor="#B91C1C" />
+                            </Border>
+                        </Grid>
+
+                        <Border BackgroundColor="#FFF5F5" Stroke="#FECACA" StrokeThickness="1" StrokeDashArray="4,4" StrokeShape="RoundRectangle 10" Padding="16">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding TirarFotoCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                <Border BackgroundColor="#FEE2E2" StrokeShape="RoundRectangle 8" StrokeThickness="0" WidthRequest="36" HeightRequest="36" HorizontalOptions="Center">
+                                    
+                                    <Image Source="cameracinza.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <Label Text="Tirar Foto do Problema Encontrado" FontSize="13" FontAttributes="Bold" TextColor="#0F172A" HorizontalTextAlignment="Center" />
+                                <Label Text="Toque generoso para uso em campo ou com luvas" FontSize="11" TextColor="#64748B" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <CollectionView ItemsSource="{Binding FotosProblema}" ItemsLayout="HorizontalList" HeightRequest="100">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FotoItem">
+                                    <Border WidthRequest="110" HeightRequest="96" StrokeShape="RoundRectangle 8" StrokeThickness="0" Margin="0,0,8,0">
+                                        <Grid>
+                                            <Image Source="{Binding CaminhoLocal}" Aspect="AspectFill" />
+                                            <Border BackgroundColor="#C8102E" StrokeShape="RoundRectangle 10" StrokeThickness="0" WidthRequest="20" HeightRequest="20" HorizontalOptions="End" VerticalOptions="Start" Margin="4">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RelatarOcorrenciaViewModel}}, Path=RemoverFotoCommand}" CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="✕" TextColor="White" FontSize="10" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <Label Text="{Binding HoraFormatada}" TextColor="White" FontSize="10" BackgroundColor="#80000000" Padding="4,1" VerticalOptions="End" HorizontalOptions="Start" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Spacing="4">
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                        <Image Source="portavermelha.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                        <Label Text="Ponto / Local Identificado" FontSize="13" FontAttributes="Bold" TextColor="#C8102E" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Border BackgroundColor="White" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,2">
+                        <Entry Text="{Binding PontoLocal}" Placeholder="Ex: Painel ripado da Suíte Master" PlaceholderColor="#94A3B8" TextColor="#0F172A" FontSize="13" />
+                    </Border>
+                    <Label Text="Especifique o módulo ou ambiente exato da instalação." FontSize="11" TextColor="#64748B" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                    <Image Source="folha.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                        <Label Text="Descrição detalhada do problema" FontSize="13" FontAttributes="Bold" TextColor="#C8102E" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    
+                    <Border BackgroundColor="White" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10">
+                        <Editor Text="{Binding Descricao}"
+                                Placeholder="Descreva a avaria ou divergência com medidas se possível..."
+                                PlaceholderColor="#94A3B8"
+                                TextColor="#0F172A"
+                                FontSize="13"
+                                HeightRequest="100" />
+                    </Border>
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="Seja o mais específico possível quanto a medidas (mm)." FontSize="11" TextColor="#64748B" />
+                        <Label Grid.Column="1" Text="{Binding ContadorCaracteres}" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+                    </Grid>
+                </VerticalStackLayout>
+
+                <Button Text="Enviar Notificação para Responsável"
+        ImageSource="notificacao.png"
+        ContentLayout="Left, 8"
+        Command="{Binding EnviarNotificacaoCommand}" BackgroundColor="#C8102E"
+        TextColor="White"
+        FontAttributes="Bold"
+        FontSize="14"
+        CornerRadius="10"
+        HeightRequest="48"
+        Margin="0,6,0,16" />
+                
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

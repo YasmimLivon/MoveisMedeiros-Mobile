@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MoveisMedeirosMobile.ViewModels"
+             x:Class="MoveisMedeirosMobile.Views.ObrasPage"
+             x:DataType="vm:ObrasViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, *">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="16,14" BackgroundColor="White">
+            <Border BackgroundColor="#C8102E" StrokeShape="RoundRectangle 8" StrokeThickness="0" WidthRequest="34" HeightRequest="34">
+                <Label Text="M" TextColor="White" FontAttributes="Bold" FontSize="16" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Label Grid.Column="1" Text="MÓVEIS MEDEIROS" FontAttributes="Bold" FontSize="15" TextColor="#0F172A" VerticalOptions="Center" Margin="10,0,0,0" />
+            <Border Grid.Column="2" BackgroundColor="#991B1B" StrokeShape="RoundRectangle 18" StrokeThickness="0" WidthRequest="36" HeightRequest="36">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SairCommand}" />
+                </Border.GestureRecognizers>
+                <Image Source="iconepessoabranco.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding Carregando}" Command="{Binding CarregarObrasCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16" Spacing="14">
+
+                    <Grid ColumnDefinitions="*, Auto">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Gestão de Obras &amp; Clientes" FontSize="20" FontAttributes="Bold" TextColor="#0F172A" />
+                            <Label Text="Acompanhe e gerencie as montagens em andamento no canteiro." FontSize="13" TextColor="#64748B" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" BackgroundColor="#FEE2E2" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="10,4" VerticalOptions="Start">
+                            <Label Text="{Binding ContagemTodas}" TextColor="#C8102E" FontAttributes="Bold" FontSize="13" />
+                        </Border>
+                    </Grid>
+
+                    <Button Text="+ Nova Obra / Cliente"
+                            IsVisible="{Binding EhEscritorio}"
+                            Command="{Binding NovaObraClienteCommand}"
+                            BackgroundColor="#C8102E"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            CornerRadius="10"
+                            HeightRequest="46" />
+
+                    <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="12,2">
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
+                            <Image Source="lupa.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Entry Grid.Column="1"
+                                   Text="{Binding TextoBusca}"
+                                   Placeholder="Buscar por cliente ou endereço..."
+                                   PlaceholderColor="#94A3B8"
+                                   TextColor="#0F172A"
+                                   FontSize="14"
+                                   ClearButtonVisibility="WhileEditing" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="8">
+                            <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Padding="12,6"
+                                    BackgroundColor="{Binding FiltroTodasAtivo, Converter={x:Null}}"
+                                    Stroke="#E2E8F0">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding FiltroTodasAtivo}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="#FEE2E2" />
+                                        <Setter Property="Stroke" Value="#FECACA" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding FiltroTodasAtivo}" Value="False">
+                                        <Setter Property="BackgroundColor" Value="White" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelecionarFiltroCommand}" CommandParameter="Todas" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="Todas" FontSize="12" FontAttributes="Bold" TextColor="#C8102E" VerticalOptions="Center" />
+                                    <Border BackgroundColor="#C8102E" StrokeShape="RoundRectangle 8" StrokeThickness="0" Padding="6,1">
+                                        <Label Text="{Binding ContagemTodas}" FontSize="11" FontAttributes="Bold" TextColor="White" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </Border>
+
+                            <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Padding="12,6" Stroke="#E2E8F0">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding FiltroAndamentoAtivo}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="#DCFCE7" />
+                                        <Setter Property="Stroke" Value="#BBF7D0" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding FiltroAndamentoAtivo}" Value="False">
+                                        <Setter Property="BackgroundColor" Value="White" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelecionarFiltroCommand}" CommandParameter="Em Andamento" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="● Em Andamento" FontSize="12" FontAttributes="Bold" TextColor="#15803D" VerticalOptions="Center" />
+                                    <Border BackgroundColor="#F1F5F9" StrokeShape="RoundRectangle 8" StrokeThickness="0" Padding="6,1">
+                                        <Label Text="{Binding ContagemAndamento}" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </Border>
+
+                            <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Padding="12,6" Stroke="#E2E8F0">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding FiltroOcorrenciaAtivo}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="#FEE2E2" />
+                                        <Setter Property="Stroke" Value="#FECACA" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding FiltroOcorrenciaAtivo}" Value="False">
+                                        <Setter Property="BackgroundColor" Value="White" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelecionarFiltroCommand}" CommandParameter="Com Ocorrência" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="● Com Ocorrência" FontSize="12" FontAttributes="Bold" TextColor="#B91C1C" VerticalOptions="Center" />
+                                    <Border BackgroundColor="#F1F5F9" StrokeShape="RoundRectangle 8" StrokeThickness="0" Padding="6,1">
+                                        <Label Text="{Binding ContagemOcorrencia}" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </Border>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+
+                    <CollectionView ItemsSource="{Binding ObrasFiltradas}" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="24" HorizontalOptions="Center">
+                                <Label Text="Nenhuma obra encontrada para este filtro." TextColor="#64748B" FontSize="14" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ObraCardItem">
+                                <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Margin="0,0,0,12" Padding="0">
+                                    <Grid ColumnDefinitions="6, *">
+                                       
+                                        <BoxView Grid.Column="0" Color="{Binding CorBordaLateral}" />
+
+                                        <VerticalStackLayout Grid.Column="1" Padding="14" Spacing="10">
+                                            
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <Label Text="{Binding CodigoFormatado}" FontSize="11" FontAttributes="Bold" TextColor="#64748B" VerticalOptions="Center" />
+                                                <Border Grid.Column="1" BackgroundColor="{Binding CorBadgeFundo}" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="10,4">
+                                                    <Label Text="{Binding StatusTexto}" TextColor="{Binding CorBadgeTexto}" FontSize="11" FontAttributes="Bold" />
+                                                </Border>
+                                            </Grid>
+
+                                            <Label Text="{Binding TituloObra}" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" />
+
+                                            <Border BackgroundColor="#F8FAFC" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="10">
+                                                <VerticalStackLayout Spacing="4">
+                                                    <Label Text="{Binding TelefoneEArquiteto}" FontSize="12" TextColor="#334155" />
+                                                    <Label Text="{Binding Endereco}" FontSize="12" TextColor="#64748B" LineBreakMode="TailTruncation" />
+                                                </VerticalStackLayout>
+                                            </Border>
+
+                                            <Button Text="{Binding TextoBotaoAcao}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ObrasViewModel}}, Path=AbrirDetalhesObraCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    BackgroundColor="#FEE2E2"
+                                                    TextColor="#C8102E"
+                                                    FontAttributes="Bold"
+                                                    FontSize="13"
+                                                    CornerRadius="8"
+                                                    HeightRequest="40" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

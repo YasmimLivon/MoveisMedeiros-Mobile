@@ -27,6 +27,27 @@
     <Color x:Key="Gray900">#212121</Color>
     <Color x:Key="Gray950">#141414</Color>
 
+    <!-- Paleta Móveis Medeiros -->
+    <Color x:Key="VermelhoInstitucional">#c8102e</Color>
+    <Color x:Key="VermelhoHover">#a50d26</Color>
+    <Color x:Key="AzulSolucionar">#1d4ed8</Color>
+    <Color x:Key="AzulHover">#1e40af</Color>
+    <Color x:Key="VerdeConclusao">#14532d</Color>
+    <Color x:Key="AmareloEditar">#eab308</Color>
+
+    <Color x:Key="FundoSuave">#f8fafc</Color>
+    <Color x:Key="CinzaSuperficie">#f1f5f9</Color>
+    <Color x:Key="BordaPadrao">#e2e8f0</Color>
+    <Color x:Key="BordaFoco">#cbd5e1</Color>
+
+    <Color x:Key="TextoPrimario">#0f172a</Color>
+    <Color x:Key="TextoSecundario">#1e293b</Color>
+    <Color x:Key="TextoNeutro">#64748b</Color>
+
+    <Color x:Key="FundoBadgeOcorrencia">#fee2e2</Color>
+    <Color x:Key="FundoBadgeAndamento">#bbf7d0</Color>
+    <Color x:Key="TextoBadgeAndamento">#15803d</Color>
+
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>

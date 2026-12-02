@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MoveisMedeirosMobile.ViewModels"
+             x:Class="MoveisMedeirosMobile.Views.InicioPage"
+             x:DataType="vm:InicioViewModel"
+             BackgroundColor="#F8FAFC"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <Grid Grid.Row="0" BackgroundColor="White" Padding="16,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Border BackgroundColor="#B91C1C" StrokeThickness="0" WidthRequest="28" HeightRequest="28"
+                    StrokeShape="RoundRectangle 6">
+                <Label Text="M" TextColor="White" FontAttributes="Bold" FontSize="14"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+
+            <Label Grid.Column="1" Text="MÓVEIS MEDEIROS" FontSize="14" FontAttributes="Bold"
+                   TextColor="#0F172A" VerticalOptions="Center" />
+
+            <Border Grid.Column="2" BackgroundColor="#B91C1C" StrokeThickness="0" WidthRequest="32" HeightRequest="32"
+                    StrokeShape="RoundRectangle 16">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SairCommand}" />
+                </Border.GestureRecognizers>
+                <Image Source="iconepessoabranco.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+        
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding Carregando}" Command="{Binding CarregarDadosCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16" Spacing="16">
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Olá, bem-vindo de volta!" FontSize="19" FontAttributes="Bold" TextColor="#0F172A" />
+                        <Label Text="{Binding SubtituloBoasVindas}" FontSize="12" TextColor="#64748B" />
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        
+                        <Border Grid.Column="0" BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1"
+                                Padding="10" StrokeShape="RoundRectangle 12">
+                            <VerticalStackLayout Spacing="4">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Image Source="prediocinza.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Border Grid.Column="1" BackgroundColor="#F1F5F9" StrokeThickness="0"
+                                            Padding="6,2" StrokeShape="RoundRectangle 8" HorizontalOptions="End">
+                                        <Label Text="Geral" FontSize="9" FontAttributes="Bold" TextColor="#475569" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding TotalObras}" FontSize="22" FontAttributes="Bold" TextColor="#0F172A" />
+                                <Label Text="TOTAL OBRAS" FontSize="9" FontAttributes="Bold" TextColor="#334155" />
+                                <Label Text="Cadastradas" FontSize="9" TextColor="#94A3B8" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="1" BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1"
+                                Padding="10" StrokeShape="RoundRectangle 12">
+                            <VerticalStackLayout Spacing="4">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Image Source="certo.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Border Grid.Column="1" BackgroundColor="#DCFCE7" StrokeThickness="0"
+                                            Padding="6,2" StrokeShape="RoundRectangle 8" HorizontalOptions="End">
+                                        <Label Text="● Ativas" FontSize="9" FontAttributes="Bold" TextColor="#15803D" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding ObrasEmAndamento}" FontSize="22" FontAttributes="Bold" TextColor="#15803D" />
+                                <Label Text="EM ANDAMENTO" FontSize="9" FontAttributes="Bold" TextColor="#334155" />
+                                <Label Text="Sem pendências" FontSize="9" TextColor="#15803D" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="2" BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1"
+                                Padding="10" StrokeShape="RoundRectangle 12">
+                            <VerticalStackLayout Spacing="4">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Image Source="atencaovermelho.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Border Grid.Column="1" BackgroundColor="#FEE2E2" StrokeThickness="0"
+                                            Padding="6,2" StrokeShape="RoundRectangle 8" HorizontalOptions="End">
+                                        <Label Text="● Alerta" FontSize="9" FontAttributes="Bold" TextColor="#B91C1C" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding TotalOcorrencias}" FontSize="22" FontAttributes="Bold" TextColor="#B91C1C" />
+                                <Label Text="OCORRÊNCIAS" FontSize="9" FontAttributes="Bold" TextColor="#334155" />
+                                <Label Text="Requer atenção" FontSize="9" TextColor="#B91C1C" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Button Text="⊕  Nova Obra / Cliente"
+                            IsVisible="{Binding EhEscritorio}"
+                            Command="{Binding NovaObraClienteCommand}"
+                            BackgroundColor="#9E0B22"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            HeightRequest="46"
+                            CornerRadius="10" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Obras Recentes" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding TotalObras, StringFormat='Ver todas ({0}) >'}"
+                               FontSize="12" FontAttributes="Bold" TextColor="#B91C1C" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding VerTodasObrasCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding ObrasRecentes}" Spacing="12">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ObraCardItem">
+                                <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12" Padding="0">
+                                    <Grid ColumnDefinitions="5,*">
+                                        <BoxView Grid.Column="0" Color="{Binding CorBordaLateral}" />
+
+                                        <VerticalStackLayout Grid.Column="1" Padding="14" Spacing="10">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Text="{Binding CodigoFormatado}" FontSize="10" FontAttributes="Bold"
+                                                       TextColor="#64748B" VerticalOptions="Center" />
+                                                <Border Grid.Column="1" BackgroundColor="{Binding CorBadgeFundo}"
+                                                        StrokeThickness="0" Padding="8,3" StrokeShape="RoundRectangle 10">
+                                                    <Label Text="{Binding StatusTexto}" FontSize="10" FontAttributes="Bold"
+                                                           TextColor="{Binding CorBadgeTexto}" />
+                                                </Border>
+                                            </Grid>
+
+                                            <Label Text="{Binding TituloObra}" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" />
+
+                                            <Border BackgroundColor="#F8FAFC" StrokeThickness="0" Padding="10,8" StrokeShape="RoundRectangle 8">
+                                                <VerticalStackLayout Spacing="4">
+                                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                                        <Image Source="telefone.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                                        <Label Text="{Binding TelefoneEArquiteto}" FontSize="11" FontAttributes="Bold" TextColor="#475569" VerticalOptions="Center" />
+                                                    </HorizontalStackLayout>
+                                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                                        <Image Source="local.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                                        <Label Text="{Binding Endereco}" FontSize="11" FontAttributes="Bold" TextColor="#475569" VerticalOptions="Center" />
+                                                    </HorizontalStackLayout>
+                                                </VerticalStackLayout>
+                                            </Border>
+
+                                            <Button Text="{Binding TextoBotaoAcao}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InicioViewModel}}, Path=AbrirDetalhesObraCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    BackgroundColor="#FEE2E2"
+                                                    TextColor="#B91C1C"
+                                                    FontAttributes="Bold"
+                                                    FontSize="12"
+                                                    HeightRequest="38"
+                                                    CornerRadius="8" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+    </Grid>
+</ContentPage>

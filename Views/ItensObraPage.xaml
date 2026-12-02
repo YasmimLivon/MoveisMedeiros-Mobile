@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MoveisMedeirosMobile.ViewModels"
+             x:Class="MoveisMedeirosMobile.Views.ItensObraPage"
+             x:DataType="vm:ItensObraViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, *, Auto">
+
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="16,14" BackgroundColor="White">
+            <Border BackgroundColor="Transparent" StrokeThickness="0" Padding="4">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding VoltarCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="←" FontSize="22" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+            </Border>
+            <Label Grid.Column="1" Text="Progresso Da Obra" FontAttributes="Bold" FontSize="17" TextColor="#0F172A" VerticalOptions="Center" Margin="10,0,0,0" />
+            <Border Grid.Column="2" BackgroundColor="#991B1B" StrokeShape="RoundRectangle 18" StrokeThickness="0" WidthRequest="36" HeightRequest="36">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SairCommand}" />
+                </Border.GestureRecognizers>
+                <Image Source="iconepessoabranco.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16" Spacing="14">
+
+                <Grid ColumnDefinitions="*, Auto">
+                    <Label Text="● CANTEIRO ATIVO" FontSize="11" FontAttributes="Bold" TextColor="#15803D" />
+                    <Label Grid.Column="1" Text="{Binding EtapaTexto}" FontSize="12" FontAttributes="Bold" TextColor="#64748B" />
+                </Grid>
+
+                <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="0">
+                    <Grid ColumnDefinitions="6, *">
+                        <BoxView Grid.Column="0" Color="{Binding CorBordaLateral}" />
+                        <VerticalStackLayout Grid.Column="1" Padding="14" Spacing="10">
+
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="{Binding TituloObra}" FontSize="18" FontAttributes="Bold" TextColor="#0F172A" />
+                                <Border Grid.Column="1" BackgroundColor="{Binding CorBadgeFundo}" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="10,4" VerticalOptions="Start">
+                                    <Label Text="{Binding StatusTexto}" TextColor="{Binding CorBadgeTexto}" FontSize="11" FontAttributes="Bold" />
+                                </Border>
+                            </Grid>
+
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Cliente Responsável" FontSize="11" TextColor="#64748B" />
+                                <Label Text="{Binding ClienteNome}" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Montador Responsável" FontSize="11" TextColor="#64748B" />
+                                <Label Text="{Binding MontadorNome}" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" />
+                            </VerticalStackLayout>
+
+                            <Border BackgroundColor="#F8FAFC" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="10">
+                                <VerticalStackLayout Spacing="4">
+                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                        <Image Source="telefone.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                        <Label Text="{Binding Telefone}" FontSize="12" FontAttributes="Bold" TextColor="#334155" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+
+                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                        <Image Source="local.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                                        <Label Text="{Binding Endereco}" FontSize="12" FontAttributes="Bold" TextColor="#64748B" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Button Text="Visualizar PDF do Planejamento"
+                                    ImageSource="pdfvermelho.png"
+                                    ContentLayout="Left, 8"
+                                    Command="{Binding VisualizarPdfCommand}"
+                                    BackgroundColor="#FEE2E2"
+                                    TextColor="#C8102E"
+                                    FontAttributes="Bold"
+                                    FontSize="13"
+                                    CornerRadius="8"
+                                    HeightRequest="42" />
+
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border IsVisible="{Binding TemMultiplosItens}" BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Ambiente / Item em Montagem" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                        <Picker ItemsSource="{Binding ItensDaObra}"
+                                ItemDisplayBinding="{Binding Exibicao}"
+                                SelectedItem="{Binding ItemSelecionado}"
+                                TextColor="#0F172A" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout Spacing="12">
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Label Text="Checklist Técnico" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+                            <Border Grid.Column="1" BackgroundColor="#DBEAFE" StrokeShape="RoundRectangle 10" StrokeThickness="0" Padding="8,4">
+                                <Label Text="{Binding ResumoProgresso}" FontSize="11" FontAttributes="Bold" TextColor="#1D4ED8" />
+                            </Border>
+                        </Grid>
+
+                        <ProgressBar Progress="{Binding ProgressoValor}" ProgressColor="#C8102E" HeightRequest="6" />
+
+                        <Label Text="Acabamento" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AlternarCheckCommand}" CommandParameter="Chapa" />
+                            </Grid.GestureRecognizers>
+                            <CheckBox IsChecked="{Binding Chapa}" InputTransparent="True" Color="#C8102E" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="CHAPA" FontSize="12" FontAttributes="Bold" TextColor="#1E293B" />
+                                <Label Text="Pendente" FontSize="11" TextColor="#64748B">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Chapa}" Value="True">
+                                            <Setter Property="Text" Value="Concluído • Vistoriado" />
+                                            <Setter Property="TextColor" Value="#15803D" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AlternarCheckCommand}" CommandParameter="Cor" />
+                            </Grid.GestureRecognizers>
+                            <CheckBox IsChecked="{Binding Cor}" InputTransparent="True" Color="#C8102E" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="COR" FontSize="12" FontAttributes="Bold" TextColor="#1E293B" />
+                                <Label Text="Pendente" FontSize="11" TextColor="#64748B">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Cor}" Value="True">
+                                            <Setter Property="Text" Value="Concluído • Vistoriado" />
+                                            <Setter Property="TextColor" Value="#15803D" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AlternarCheckCommand}" CommandParameter="CantosBordas" />
+                            </Grid.GestureRecognizers>
+                            <CheckBox IsChecked="{Binding CantosBordas}" InputTransparent="True" Color="#C8102E" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="CANTOS E BORDAS" FontSize="12" FontAttributes="Bold" TextColor="#1E293B" />
+                                <Label Text="Pendente" FontSize="11" TextColor="#64748B">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding CantosBordas}" Value="True">
+                                            <Setter Property="Text" Value="Concluído • Vistoriado" />
+                                            <Setter Property="TextColor" Value="#15803D" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AlternarCheckCommand}" CommandParameter="Fitas" />
+                            </Grid.GestureRecognizers>
+                            <CheckBox IsChecked="{Binding Fitas}" InputTransparent="True" Color="#C8102E" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="FITAS DE BORDA" FontSize="12" FontAttributes="Bold" TextColor="#1E293B" />
+                                <Label Text="Pendente" FontSize="11" TextColor="#64748B">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Fitas}" Value="True">
+                                            <Setter Property="Text" Value="Concluído • Vistoriado" />
+                                            <Setter Property="TextColor" Value="#15803D" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AlternarCheckCommand}" CommandParameter="Emendas" />
+                            </Grid.GestureRecognizers>
+                            <CheckBox IsChecked="{Binding Emendas}" InputTransparent="True" Color="#C8102E" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="EMENDAS E JUNÇÕES" FontSize="12" FontAttributes="Bold" TextColor="#1E293B" />
+                                <Label Text="Pendente" FontSize="11" TextColor="#64748B">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Emendas}" Value="True">
+                                            <Setter Property="Text" Value="Concluído • Vistoriado" />
+                                            <Setter Property="TextColor" Value="#15803D" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, Auto" Margin="0,6,0,0">
+                            <Label Text="Descreva a ação realizada no canteiro" FontSize="12" FontAttributes="Bold" TextColor="#1E293B" />
+                            <Label Grid.Column="1" Text="Obrigatório" FontSize="11" TextColor="#2563EB" />
+                        </Grid>
+
+                        <Border BackgroundColor="#F1F5F9" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="8">
+                            <Editor Text="{Binding DescricaoAcao}"
+                                    Placeholder="Ex: Concluída instalação dos armários da cozinha. Iniciando alinhamento dos módulos da suíte master sem impedimentos..."
+                                    PlaceholderColor="#94A3B8"
+                                    TextColor="#0F172A"
+                                    FontSize="13"
+                                    HeightRequest="90" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Label Text="Registro Fotográfico" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" />
+                            <Label Grid.Column="1" Text="{Binding ContagemFotosTexto}" FontSize="12" TextColor="#2563EB" VerticalOptions="Center" />
+                        </Grid>
+
+                        <Button Text="Tirar Foto ou Anexar Imagem"
+                                ImageSource="camera.png"
+                                ContentLayout="Left, 8"
+                                Command="{Binding AdicionarFotoCommand}"
+                                BackgroundColor="White"
+                                BorderColor="#FEE2E2"
+                                BorderWidth="1"
+                                TextColor="#C8102E"
+                                FontAttributes="Bold"
+                                FontSize="13"
+                                CornerRadius="8"
+                                HeightRequest="44" />
+
+                        <CollectionView ItemsSource="{Binding FotosAnexadas}" ItemsLayout="HorizontalList" HeightRequest="100">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FotoItem">
+                                    <Border WidthRequest="96" HeightRequest="96" StrokeShape="RoundRectangle 8" StrokeThickness="0" Margin="0,0,8,0">
+                                        <Grid>
+                                            <Image Source="{Binding CaminhoLocal}" Aspect="AspectFill" />
+                                            <Border BackgroundColor="#C8102E" StrokeShape="RoundRectangle 10" StrokeThickness="0" WidthRequest="20" HeightRequest="20" HorizontalOptions="End" VerticalOptions="Start" Margin="4">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ItensObraViewModel}}, Path=RemoverFotoCommand}" CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="✕" TextColor="White" FontSize="10" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <Label Text="{Binding HoraFormatada}" TextColor="White" FontSize="10" BackgroundColor="#80000000" Padding="4,1" VerticalOptions="End" HorizontalOptions="Start" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="6" Padding="10,10" BackgroundColor="White">
+
+            <Button Grid.Column="0"
+                    Text="Ocorrência"
+                    ImageSource="atencaovermelho.png"
+                    ContentLayout="Left, 5"
+                    Command="{Binding RelatarOcorrenciaCommand}"
+                    BackgroundColor="#FEE2E2"
+                    TextColor="#B91C1C"
+                    FontAttributes="Bold"
+                    FontSize="11"
+                    Padding="10,0"
+                    CornerRadius="8"
+                    HeightRequest="44"/>
+
+            <Button Grid.Column="1"
+                    Text="Editar"
+                    Command="{Binding EditarObraCommand}"
+                    BackgroundColor="#EAB308"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    FontSize="12"
+                    Padding="12,0"
+                    CornerRadius="8"
+                    HeightRequest="44" />
+
+            <Button Grid.Column="2"
+                    Text="Solucionar"
+                    IsVisible="{Binding TemOcorrencia}"
+                    Command="{Binding SolucionarOcorrenciaCommand}"
+                    BackgroundColor="#1D4ED8"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    FontSize="12"
+                    Padding="10,0"
+                    CornerRadius="8"
+                    HeightRequest="44" />
+
+            <Button Grid.Column="3"
+                    Text="Enviar"
+                    ImageSource="certobranco.png"
+                    ContentLayout="Left, 5"
+                    Command="{Binding EnviarChecklistCommand}" 
+                    BackgroundColor="#15803D"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    FontSize="12"
+                    Padding="12,0"
+                    CornerRadius="8"
+                    HeightRequest="44"/>
+        </Grid>
+    </Grid>
+</ContentPage>

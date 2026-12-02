@@ -5,27 +5,31 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:MoveisMedeirosMobile.Views"
     Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False"
     Shell.TabBarBackgroundColor="White"
     Shell.TabBarTitleColor="#9E0B22"
     Shell.TabBarUnselectedColor="#64748B"
     Shell.TabBarForegroundColor="#9E0B22">
 
-    <TabBar>
+    <ShellItem Route="login" Shell.TabBarIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate views:LoginPage}" />
+    </ShellItem>
+
+    <TabBar Route="main">
         <ShellContent Title="Início"
+                      Icon="inicio.png"
                       Route="inicio"
                       ContentTemplate="{DataTemplate views:InicioPage}" />
 
         <ShellContent Title="Obras"
+                      Icon="obras.png"
                       Route="obras"
                       ContentTemplate="{DataTemplate views:ObrasPage}" />
 
         <ShellContent Title="Ocorrências"
+                      Icon="ocorrencia.png"
                       Route="ocorrencias"
                       ContentTemplate="{DataTemplate views:OcorrenciasPage}" />
-
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    </TabBar>
 
 </Shell>
