@@ -15,7 +15,7 @@
         <ShellContent ContentTemplate="{DataTemplate views:LoginPage}" />
     </ShellItem>
 
-    <TabBar Route="main">
+    <TabBar x:Name="MainTabBar" Route="main">
         <ShellContent Title="Início"
                       Icon="inicio.png"
                       Route="inicio"
@@ -26,7 +26,8 @@
                       Route="obras"
                       ContentTemplate="{DataTemplate views:ObrasPage}" />
 
-        <ShellContent Title="Ocorrências"
+        <ShellContent x:Name="TabOcorrencias"
+                      Title="Ocorrências"
                       Icon="ocorrencia.png"
                       Route="ocorrencias"
                       ContentTemplate="{DataTemplate views:OcorrenciasPage}" />

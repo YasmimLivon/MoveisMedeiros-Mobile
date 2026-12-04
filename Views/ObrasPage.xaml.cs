@@ -4,17 +4,18 @@ namespace MoveisMedeirosMobile.Views;
 
 public partial class ObrasPage : ContentPage
 {
-    private readonly ObrasViewModel _viewModel;
-
     public ObrasPage(ObrasViewModel viewModel)
     {
         InitializeComponent();
-        BindingContext = _viewModel = viewModel;
+        BindingContext = viewModel;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.CarregarObrasAsync();
+        if (BindingContext is ObrasViewModel vm)
+        {
+            MainThread.BeginInvokeOnMainThread(async () => await vm.CarregarObrasAsync());
+        }
     }
 }

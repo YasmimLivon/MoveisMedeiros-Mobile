@@ -34,7 +34,7 @@ namespace MoveisMedeirosMobile.Services
         }
 
         public Task<bool> CriarItemObraAsync(object itemDto)
-        => EnviarPostAsync("ItensObra", itemDto);
+            => EnviarPostAsync("ItensObra", itemDto);
 
         private async Task<bool> EnviarPostAsync<T>(string endpoint, T dto)
         {
@@ -69,7 +69,42 @@ namespace MoveisMedeirosMobile.Services
                     return null;
                 }
 
-                return await response.Content.ReadFromJsonAsync<UsuarioDto>(_jsonOptions);
+                var jsonBruto = await response.Content.ReadAsStringAsync();
+                var usuario = JsonSerializer.Deserialize<UsuarioDto>(jsonBruto, _jsonOptions);
+
+                if (usuario != null)
+                {
+                    using var doc = JsonDocument.Parse(jsonBruto);
+                    var root = doc.RootElement;
+
+                    if (string.IsNullOrWhiteSpace(usuario.Perfil))
+                    {
+                        foreach (var prop in root.EnumerateObject())
+                        {
+                            if ((prop.Name.Equals("perfil", StringComparison.OrdinalIgnoreCase) ||
+                                 prop.Name.Equals("role", StringComparison.OrdinalIgnoreCase) ||
+                                 prop.Name.Equals("tipo", StringComparison.OrdinalIgnoreCase) ||
+                                 prop.Name.Equals("tipoUsuario", StringComparison.OrdinalIgnoreCase)) &&
+                                prop.Value.ValueKind == JsonValueKind.String)
+                            {
+                                usuario.Perfil = prop.Value.GetString() ?? string.Empty;
+                            }
+                            else if ((prop.Name.Equals("escritorio", StringComparison.OrdinalIgnoreCase) ||
+                                      prop.Name.Equals("ehEscritorio", StringComparison.OrdinalIgnoreCase)) &&
+                                     prop.Value.ValueKind == JsonValueKind.True)
+                            {
+                                usuario.Perfil = "Escritório";
+                            }
+                        }
+                    }
+
+                    if (string.IsNullOrWhiteSpace(usuario.Perfil) && !usuario.Montador)
+                    {
+                        usuario.Perfil = "Escritório";
+                    }
+                }
+
+                return usuario;
             }
             catch (Exception ex)
             {
@@ -92,7 +127,7 @@ namespace MoveisMedeirosMobile.Services
         }
 
         public Task<bool> CriarObraAsync(CriarObraDto dto)
-        => EnviarPostAsync($"Obra?usuarioId={_sessao.UsuarioId}", dto);
+            => EnviarPostAsync($"Obra?usuarioId={_sessao.UsuarioId}", dto);
 
         public async Task<bool> ConcluirObraAsync(int obraId)
         {
@@ -121,8 +156,11 @@ namespace MoveisMedeirosMobile.Services
 
         public async Task<List<JsonElement>> ObterOcorrenciasAsync()
         {
-            var resultado = await _httpClient.GetFromJsonAsync<List<JsonElement>>(
-                $"Ocorrencia?usuarioId={_sessao.UsuarioId}", _jsonOptions);
+            var response = await _httpClient.GetAsync($"Ocorrencia?usuarioId={_sessao.UsuarioId}");
+            if (!response.IsSuccessStatusCode)
+                return new List<JsonElement>();
+
+            var resultado = await response.Content.ReadFromJsonAsync<List<JsonElement>>(_jsonOptions);
             return resultado ?? new List<JsonElement>();
         }
 

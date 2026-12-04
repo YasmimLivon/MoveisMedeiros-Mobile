@@ -4,18 +4,16 @@ namespace MoveisMedeirosMobile.Views;
 
 public partial class InicioPage : ContentPage
 {
-    private readonly InicioViewModel _viewModel;
-
     public InicioPage(InicioViewModel viewModel)
     {
         InitializeComponent();
-        _viewModel = viewModel;
-        BindingContext = _viewModel;
+        BindingContext = viewModel;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.CarregarDadosAsync();
+        if (BindingContext is InicioViewModel vm)
+            await vm.CarregarDadosAsync();
     }
 }

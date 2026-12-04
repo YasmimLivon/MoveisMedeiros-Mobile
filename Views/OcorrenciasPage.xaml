@@ -8,7 +8,7 @@
              BackgroundColor="#F8FAFC">
 
     <Grid RowDefinitions="Auto, *">
-       
+
         <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Padding="16,14" BackgroundColor="White">
             <Border BackgroundColor="#C8102E" StrokeShape="RoundRectangle 8" StrokeThickness="0" WidthRequest="34" HeightRequest="34">
                 <Label Text="M" TextColor="White" FontAttributes="Bold" FontSize="16" HorizontalOptions="Center" VerticalOptions="Center" />
@@ -88,15 +88,24 @@
                                     </VerticalStackLayout>
                                 </Border>
 
-                                <Grid ColumnDefinitions="*, Auto">
-                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12" Padding="2,4,2,0">
+                                    <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
                                         <Image Source="credencialcinza.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
-                                        <Label Text="{Binding OcorrenciaSelecionada.AutorTexto}" FontSize="11" FontAttributes="Bold" TextColor="#64748B" VerticalOptions="Center" />
+                                        <Label Text="{Binding OcorrenciaSelecionada.AutorTexto}"
+                                               FontSize="11"
+                                               FontAttributes="Bold"
+                                               TextColor="#64748B"
+                                               LineBreakMode="TailTruncation"
+                                               VerticalOptions="Center" />
                                     </HorizontalStackLayout>
 
-                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center" HorizontalOptions="End">
                                         <Image Source="prazo.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
-                                        <Label Text="{Binding OcorrenciaSelecionada.PrazoTexto}" FontSize="11" FontAttributes="Bold" TextColor="#64748B" VerticalOptions="Center" />
+                                        <Label Text="{Binding OcorrenciaSelecionada.PrazoTexto}"
+                                               FontSize="11"
+                                               FontAttributes="Bold"
+                                               TextColor="#64748B"
+                                               VerticalOptions="Center" />
                                     </HorizontalStackLayout>
                                 </Grid>
                             </VerticalStackLayout>
@@ -115,7 +124,7 @@
                                     <Image Source="correcao.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
                                     <Label Text="Responsável pela Correção" FontSize="12" FontAttributes="Bold" TextColor="#334155" VerticalOptions="Center" />
                                 </HorizontalStackLayout>
-                                
+
                                 <Border BackgroundColor="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,0">
                                     <Picker ItemsSource="{Binding Montadores}"
                                             ItemDisplayBinding="{Binding Nome}"
@@ -124,11 +133,11 @@
                                             FontSize="13" />
                                 </Border>
 
-                                <Label Text="📅 Prazo / Data da Execução" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
+                                <Label Text="Prazo / Data da Execução" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
                                 <Border BackgroundColor="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,2">
                                     <DatePicker Date="{Binding PrazoExecucao}" Format="dd/MM/yyyy" TextColor="#0F172A" FontSize="13" />
                                 </Border>
-                                
+
                                 <Label Text="Veículo" FontSize="12" FontAttributes="Bold" TextColor="#334155" />
                                 <Border BackgroundColor="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,0">
                                     <Picker ItemsSource="{Binding VeiculosDisponiveis}"
@@ -150,23 +159,21 @@
                                         <TapGestureRecognizer Command="{Binding CapturarFotoCorrecaoCommand}" />
                                     </Border.GestureRecognizers>
                                     <Grid>
-                                        <VerticalStackLayout IsVisible="{Binding TemFotoCorrigida, Converter={x:Null}}" HorizontalOptions="Center" VerticalOptions="Center" Spacing="4">
+                                        <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="4">
                                             <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
                                                 <Image Source="cameracinza.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
                                                 <Label Text="Toque para anexar foto do serviço corrigido" FontSize="12" FontAttributes="Bold" TextColor="#334155" VerticalOptions="Center" />
                                             </HorizontalStackLayout>
                                         </VerticalStackLayout>
                                         <Image IsVisible="{Binding TemFotoCorrigida}" Source="{Binding FotoServicoCorrigidoLocal}" Aspect="AspectFill" />
-                                        <Border BackgroundColor="#15803D" StrokeShape="RoundRectangle 6" StrokeThickness="0" Padding="8,3" HorizontalOptions="Start" VerticalOptions="Start" Margin="8">
+                                        <Border IsVisible="{Binding TemFotoCorrigida}" BackgroundColor="#15803D" StrokeShape="RoundRectangle 6" StrokeThickness="0" Padding="8,3" HorizontalOptions="Start" VerticalOptions="Start" Margin="8">
                                             <Label Text="✓ Peça Substituída / Alinhada" FontSize="10" FontAttributes="Bold" TextColor="White" />
                                         </Border>
-                                        <Border BackgroundColor="#0F172A" StrokeShape="RoundRectangle 6" StrokeThickness="0" Padding="8,4" HorizontalOptions="End" VerticalOptions="End" Margin="8">
-
+                                        <Border IsVisible="{Binding TemFotoCorrigida}" BackgroundColor="#0F172A" StrokeShape="RoundRectangle 6" StrokeThickness="0" Padding="8,4" HorizontalOptions="End" VerticalOptions="End" Margin="8">
                                             <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
                                                 <Image Source="cameracinza.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
-                                                <Label Text="Alterar / Nova foto" FontSize="10" FontAttributes="Bold" TextColor="white" VerticalOptions="Center" />
+                                                <Label Text="Alterar / Nova foto" FontSize="10" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
                                             </HorizontalStackLayout>
-                                            
                                         </Border>
                                     </Grid>
                                 </Border>
@@ -175,7 +182,7 @@
                                     <Image Source="folha.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
                                     <Label Text="Descrição do que foi feito" FontSize="12" FontAttributes="Bold" TextColor="#334155" VerticalOptions="Center" />
                                 </HorizontalStackLayout>
-                                
+
                                 <Border BackgroundColor="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10">
                                     <Editor Text="{Binding DescricaoFeito}"
                                             Placeholder="Ex: Substituição da régua ripada frontal danificada por peça sobressalente..."

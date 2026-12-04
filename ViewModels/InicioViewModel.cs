@@ -30,6 +30,13 @@ namespace MoveisMedeirosMobile.ViewModels
             set { _obrasEmAndamento = value; OnPropertyChanged(); }
         }
 
+        private int _obrasConcluidas;
+        public int ObrasConcluidas
+        {
+            get => _obrasConcluidas;
+            set { _obrasConcluidas = value; OnPropertyChanged(); }
+        }
+
         private int _totalOcorrencias;
         public int TotalOcorrencias
         {
@@ -69,6 +76,11 @@ namespace MoveisMedeirosMobile.ViewModels
             SairCommand = new Command(async () => await SairAsync());
         }
 
+        private bool EhObraConcluida(ObraDto obra) =>
+            _sessao.ObrasConcluidasLocalmente.Contains(obra.Id) ||
+            string.Equals(obra.Status, "Concluída", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(obra.Status, "Concluida", StringComparison.OrdinalIgnoreCase);
+
         public async Task CarregarDadosAsync()
         {
             if (Carregando) return;
@@ -88,6 +100,7 @@ namespace MoveisMedeirosMobile.ViewModels
                     {
                         bool resolvida = false;
                         int obraId = 0;
+                        int ocorrenciaId = 0;
 
                         foreach (var prop in el.EnumerateObject())
                         {
@@ -101,9 +114,16 @@ namespace MoveisMedeirosMobile.ViewModels
                             {
                                 obraId = prop.Value.GetInt32();
                             }
+                            else if (prop.Name.Equals("id", StringComparison.OrdinalIgnoreCase) &&
+                                     prop.Value.ValueKind == JsonValueKind.Number)
+                            {
+                                ocorrenciaId = prop.Value.GetInt32();
+                            }
                         }
 
                         if (resolvida) return false;
+                        if (ocorrenciaId > 0 && _sessao.OcorrenciasResolvidasLocalmente.Contains(ocorrenciaId)) return false;
+                        if (obraId > 0 && _sessao.ObrasConcluidasLocalmente.Contains(obraId)) return false;
                         if (obraId > 0 && !idsObrasValidas.Contains(obraId)) return false;
 
                         return true;
@@ -123,13 +143,18 @@ namespace MoveisMedeirosMobile.ViewModels
                     }
                 }
 
-                TotalObras = obras.Count;
-                TotalOcorrencias = ocorrenciasAbertas.Count;
+                if (ocorrenciasJson.Count == 0)
+                {
+                    foreach (var o in obras.Where(x => x.TemOcorrencia && !_sessao.ObrasConcluidasLocalmente.Contains(x.Id)))
+                    {
+                        obrasComOcorrenciaAberta.Add(o.Id);
+                    }
+                }
 
-                ObrasEmAndamento = obras.Count(o =>
-                    !string.Equals(o.Status, "Concluída", StringComparison.OrdinalIgnoreCase) &&
-                    !string.Equals(o.Status, "Concluida", StringComparison.OrdinalIgnoreCase) &&
-                    !obrasComOcorrenciaAberta.Contains(o.Id));
+                TotalObras = obras.Count;
+                TotalOcorrencias = obrasComOcorrenciaAberta.Count;
+                ObrasConcluidas = obras.Count(o => !obrasComOcorrenciaAberta.Contains(o.Id) && EhObraConcluida(o));
+                ObrasEmAndamento = obras.Count(o => !obrasComOcorrenciaAberta.Contains(o.Id) && !EhObraConcluida(o));
 
                 ObrasRecentes.Clear();
                 foreach (var o in obras.Take(5))
@@ -137,8 +162,7 @@ namespace MoveisMedeirosMobile.ViewModels
                     string telefone = !string.IsNullOrWhiteSpace(o.Cliente?.Telefone) ? o.Cliente.Telefone : "Sem telefone";
                     string responsavel = !string.IsNullOrWhiteSpace(o.Montador?.Nome) ? o.Montador.Nome : $"Arq. #{o.ArquitetoId}";
                     bool temOcorrenciaReal = obrasComOcorrenciaAberta.Contains(o.Id);
-                    bool concluida = string.Equals(o.Status, "Concluída", StringComparison.OrdinalIgnoreCase)
-                                  || string.Equals(o.Status, "Concluida", StringComparison.OrdinalIgnoreCase);
+                    bool concluida = EhObraConcluida(o);
 
                     string statusTexto = temOcorrenciaReal
                         ? "● Com Ocorrência"
@@ -159,7 +183,7 @@ namespace MoveisMedeirosMobile.ViewModels
                         CorBordaLateral = corBorda,
                         CorBadgeFundo = corFundo,
                         CorBadgeTexto = corTexto,
-                        TextoBotaoAcao = _sessao.EhEscritorio ? "📄 Ver Detalhes / Anexar PDF" : "📄 Ver Detalhes / Iniciar PDF"
+                        TextoBotaoAcao = _sessao.EhEscritorio ? "Ver Detalhes / Anexar PDF" : "Ver Detalhes / Iniciar PDF"
                     });
                 }
             }

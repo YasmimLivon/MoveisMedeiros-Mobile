@@ -85,7 +85,11 @@ namespace MoveisMedeirosMobile.ViewModels
 
                 this.Senha = string.Empty;
 
-                await Shell.Current.GoToAsync("//inicio");
+                var novoShell = new AppShell(_sessao);
+                if (Application.Current?.Windows.Count > 0)
+                    Application.Current.Windows[0].Page = novoShell;
+
+                await novoShell.GoToAsync("//inicio");
             }
             finally
             {

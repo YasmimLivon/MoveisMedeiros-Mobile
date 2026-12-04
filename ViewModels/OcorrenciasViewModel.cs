@@ -144,24 +144,74 @@ namespace MoveisMedeirosMobile.ViewModels
             {
                 var ocorrenciasJson = await _api.ObterOcorrenciasAsync();
                 var obras = await _api.ObterObrasAsync();
-                var montadores = await _api.ObterMontadoresAsync();
 
                 Montadores.Clear();
-                foreach (var m in montadores) Montadores.Add(m);
+                try
+                {
+                    var montadores = await _api.ObterMontadoresAsync();
+                    foreach (var m in montadores)
+                        Montadores.Add(m);
+                }
+                catch
+                {
+                    var montadoresDasObras = obras
+                        .Where(o => o.Montador != null && o.Montador.Id > 0)
+                        .GroupBy(o => o.Montador!.Id)
+                        .Select(g => new MontadorDto
+                        {
+                            Id = g.Key,
+                            Nome = g.First().Montador!.Nome
+                        });
+
+                    foreach (var m in montadoresDasObras)
+                        Montadores.Add(m);
+                }
+
+                if (_sessao.EstaLogado)
+                {
+                    int idLogado = _sessao.MontadorId ?? _sessao.UsuarioId;
+                    if (!Montadores.Any(m => m.Id == idLogado))
+                    {
+                        Montadores.Insert(0, new MontadorDto
+                        {
+                            Id = idLogado,
+                            Nome = !string.IsNullOrWhiteSpace(_sessao.Identificador) ? _sessao.Identificador : "Montador Atual"
+                        });
+                    }
+                }
+
                 if (Montadores.Count > 0 && ResponsavelSelecionado == null)
                     ResponsavelSelecionado = Montadores[0];
 
                 OcorrenciasPendentes.Clear();
                 foreach (var el in ocorrenciasJson)
                 {
-                    bool resolvida = el.TryGetProperty("resolvida", out var resProp) && resProp.GetBoolean();
-                    if (resolvida) continue;
+                    bool resolvida = false;
+                    int id = 0;
+                    int obraId = 0;
+                    string local = "Ambiente não especificado";
+                    string desc = "";
+                    string prazo = "";
 
-                    int id = el.TryGetProperty("id", out var idProp) ? idProp.GetInt32() : 0;
-                    int obraId = el.TryGetProperty("obraId", out var obProp) ? obProp.GetInt32() : 0;
-                    string local = el.TryGetProperty("local", out var locProp) ? (locProp.GetString() ?? "Ambiente não especificado") : "Ambiente não especificado";
-                    string desc = el.TryGetProperty("descricao", out var descProp) ? (descProp.GetString() ?? "") : "";
-                    string prazo = el.TryGetProperty("prazo", out var przProp) ? (przProp.GetString() ?? "") : "";
+                    foreach (var prop in el.EnumerateObject())
+                    {
+                        if (prop.Name.Equals("resolvida", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.True)
+                            resolvida = true;
+                        else if (prop.Name.Equals("id", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.Number)
+                            id = prop.Value.GetInt32();
+                        else if (prop.Name.Equals("obraId", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.Number)
+                            obraId = prop.Value.GetInt32();
+                        else if (prop.Name.Equals("local", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.String)
+                            local = prop.Value.GetString() ?? "Ambiente não especificado";
+                        else if (prop.Name.Equals("descricao", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.String)
+                            desc = prop.Value.GetString() ?? "";
+                        else if (prop.Name.Equals("prazo", StringComparison.OrdinalIgnoreCase) && prop.Value.ValueKind == JsonValueKind.String)
+                            prazo = prop.Value.GetString() ?? "";
+                    }
+
+                    if (resolvida) continue;
+                    if (id > 0 && _sessao.OcorrenciasResolvidasLocalmente.Contains(id)) continue;
+                    if (obraId > 0 && _sessao.ObrasConcluidasLocalmente.Contains(obraId)) continue;
 
                     var obraRelacionada = obras.FirstOrDefault(o => o.Id == obraId);
                     string nomeObra = obraRelacionada != null
@@ -235,11 +285,26 @@ namespace MoveisMedeirosMobile.ViewModels
             Carregando = true;
             try
             {
+                int obraIdAtual = OcorrenciaSelecionada.ObraId;
+                int ocorrenciaIdAtual = OcorrenciaSelecionada.Id;
+                string tituloObraAtual = OcorrenciaSelecionada.TituloObra;
+
+                if (obraIdAtual <= 0 && !string.IsNullOrWhiteSpace(tituloObraAtual))
+                {
+                    var obrasApi = await _api.ObterObrasAsync();
+                    var obraEncontrada = obrasApi.FirstOrDefault(o =>
+                        tituloObraAtual.Contains(o.NomeClienteExibicao, StringComparison.OrdinalIgnoreCase) ||
+                        tituloObraAtual.Contains(o.Codigo.ToString()));
+
+                    if (obraEncontrada != null)
+                        obraIdAtual = obraEncontrada.Id;
+                }
+
                 string acaoCompleta = $"[{VeiculoSelecionado}] {DescricaoFeito.Trim()}";
 
                 var dto = new ResolucaoOcorrenciaDto
                 {
-                    OcorrenciaId = OcorrenciaSelecionada.Id,
+                    OcorrenciaId = ocorrenciaIdAtual,
                     MontadorId = ResponsavelSelecionado?.Id ?? (_sessao.MontadorId ?? _sessao.UsuarioId),
                     AcaoTomada = acaoCompleta,
                     PrazoResolucao = DateOnly.FromDateTime(PrazoExecucao),
@@ -249,24 +314,25 @@ namespace MoveisMedeirosMobile.ViewModels
                 };
 
                 bool resolveu = await _api.ResolverOcorrenciaAsync(dto);
-                await _api.SolucionarOcorrenciaAsync(OcorrenciaSelecionada.Id);
 
                 if (resolveu)
                 {
-                    await Shell.Current.DisplayAlertAsync("Ocorrência Solucionada", "Feedback enviado e status atualizado para Concluído!", "OK");
+                    await _api.SolucionarOcorrenciaAsync(ocorrenciaIdAtual);
+                    if (obraIdAtual > 0)
+                        await _api.ConcluirObraAsync(obraIdAtual);
+
+                    if (ocorrenciaIdAtual > 0)
+                        _sessao.OcorrenciasResolvidasLocalmente.Add(ocorrenciaIdAtual);
+                    if (obraIdAtual > 0)
+                        _sessao.ObrasConcluidasLocalmente.Add(obraIdAtual);
+
+                    await Shell.Current.DisplayAlertAsync("Ocorrência Solucionada", "Feedback enviado e status da obra atualizado para Concluída!", "OK");
                     DescricaoFeito = string.Empty;
                     FotoServicoCorrigidoLocal = string.Empty;
                     _fotoServicoCorrigidoBase64 = string.Empty;
+                    ObraIdFiltro = 0;
 
-                    if (ObraIdFiltro > 0)
-                    {
-                        ObraIdFiltro = 0;
-                        await Shell.Current.GoToAsync("..");
-                    }
-                    else
-                    {
-                        await CarregarDadosAsync();
-                    }
+                    await Shell.Current.GoToAsync("//inicio");
                 }
                 else
                 {

@@ -27,7 +27,7 @@
                 <Image Source="iconepessoabranco.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
             </Border>
         </Grid>
-        
+
         <RefreshView Grid.Row="1" IsRefreshing="{Binding Carregando}" Command="{Binding CarregarDadosCommand}">
             <ScrollView>
                 <VerticalStackLayout Padding="16" Spacing="16">
@@ -38,7 +38,7 @@
                     </VerticalStackLayout>
 
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                        
+
                         <Border Grid.Column="0" BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1"
                                 Padding="10" StrokeShape="RoundRectangle 12">
                             <VerticalStackLayout Spacing="4">
@@ -51,7 +51,7 @@
                                 </Grid>
                                 <Label Text="{Binding TotalObras}" FontSize="22" FontAttributes="Bold" TextColor="#0F172A" />
                                 <Label Text="TOTAL OBRAS" FontSize="9" FontAttributes="Bold" TextColor="#334155" />
-                                <Label Text="Cadastradas" FontSize="9" TextColor="#94A3B8" />
+                                <Label Text="{Binding ObrasConcluidas, StringFormat='{0} concluída(s)'}" FontSize="9" FontAttributes="Bold" TextColor="#1D4ED8" />
                             </VerticalStackLayout>
                         </Border>
 
@@ -88,7 +88,7 @@
                         </Border>
                     </Grid>
 
-                    <Button Text="⊕  Nova Obra / Cliente"
+                    <Button Text="+  Nova Obra / Cliente"
                             IsVisible="{Binding EhEscritorio}"
                             Command="{Binding NovaObraClienteCommand}"
                             BackgroundColor="#9E0B22"
@@ -117,7 +117,7 @@
                                         <BoxView Grid.Column="0" Color="{Binding CorBordaLateral}" />
 
                                         <VerticalStackLayout Grid.Column="1" Padding="14" Spacing="10">
-                                            <Grid ColumnDefinitions="*,Auto">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                 <Label Text="{Binding CodigoFormatado}" FontSize="10" FontAttributes="Bold"
                                                        TextColor="#64748B" VerticalOptions="Center" />
                                                 <Border Grid.Column="1" BackgroundColor="{Binding CorBadgeFundo}"
@@ -131,14 +131,16 @@
 
                                             <Border BackgroundColor="#F8FAFC" StrokeThickness="0" Padding="10,8" StrokeShape="RoundRectangle 8">
                                                 <VerticalStackLayout Spacing="4">
-                                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                                                         <Image Source="telefone.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
-                                                        <Label Text="{Binding TelefoneEArquiteto}" FontSize="11" FontAttributes="Bold" TextColor="#475569" VerticalOptions="Center" />
-                                                    </HorizontalStackLayout>
-                                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                                        <Label Grid.Column="1" Text="{Binding TelefoneEArquiteto}" FontSize="11" FontAttributes="Bold"
+                                                               TextColor="#475569" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                                                    </Grid>
+                                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                                                         <Image Source="local.png" WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
-                                                        <Label Text="{Binding Endereco}" FontSize="11" FontAttributes="Bold" TextColor="#475569" VerticalOptions="Center" />
-                                                    </HorizontalStackLayout>
+                                                        <Label Grid.Column="1" Text="{Binding Endereco}" FontSize="11" FontAttributes="Bold"
+                                                               TextColor="#475569" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                                                    </Grid>
                                                 </VerticalStackLayout>
                                             </Border>
 

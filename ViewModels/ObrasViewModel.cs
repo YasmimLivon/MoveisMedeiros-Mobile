@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Windows.Input;
 using MoveisMedeirosMobile.Models;
 using MoveisMedeirosMobile.Services;
@@ -13,6 +14,7 @@ namespace MoveisMedeirosMobile.ViewModels
         private readonly ApiService _api;
         private readonly SessaoService _sessao;
         private List<ObraDto> _todasObrasCache = new();
+        private HashSet<int> _obrasComOcorrenciaAberta = new();
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -39,6 +41,7 @@ namespace MoveisMedeirosMobile.ViewModels
                 OnPropertyChanged(nameof(FiltroTodasAtivo));
                 OnPropertyChanged(nameof(FiltroAndamentoAtivo));
                 OnPropertyChanged(nameof(FiltroOcorrenciaAtivo));
+                OnPropertyChanged(nameof(FiltroConcluidasAtivo));
                 AplicarFiltros();
             }
         }
@@ -46,6 +49,7 @@ namespace MoveisMedeirosMobile.ViewModels
         public bool FiltroTodasAtivo => FiltroAtual == "Todas";
         public bool FiltroAndamentoAtivo => FiltroAtual == "Em Andamento";
         public bool FiltroOcorrenciaAtivo => FiltroAtual == "Com Ocorrência";
+        public bool FiltroConcluidasAtivo => FiltroAtual == "Concluídas";
 
         private int _contagemTodas;
         public int ContagemTodas
@@ -66,6 +70,13 @@ namespace MoveisMedeirosMobile.ViewModels
         {
             get => _contagemOcorrencia;
             set { _contagemOcorrencia = value; OnPropertyChanged(); }
+        }
+
+        private int _contagemConcluidas;
+        public int ContagemConcluidas
+        {
+            get => _contagemConcluidas;
+            set { _contagemConcluidas = value; OnPropertyChanged(); }
         }
 
         private bool _carregando;
@@ -96,6 +107,13 @@ namespace MoveisMedeirosMobile.ViewModels
             SairCommand = new Command(async () => await SairAsync());
         }
 
+        private bool ObraTemOcorrenciaReal(ObraDto obra) => _obrasComOcorrenciaAberta.Contains(obra.Id);
+
+        private bool ObraConcluida(ObraDto obra) =>
+            _sessao.ObrasConcluidasLocalmente.Contains(obra.Id) ||
+            string.Equals(obra.Status, "Concluída", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(obra.Status, "Concluida", StringComparison.OrdinalIgnoreCase);
+
         public async Task CarregarObrasAsync()
         {
             if (Carregando) return;
@@ -105,12 +123,59 @@ namespace MoveisMedeirosMobile.ViewModels
             try
             {
                 _todasObrasCache = await _api.ObterObrasAsync();
+                var ocorrenciasJson = await _api.ObterOcorrenciasAsync();
+
+                var idsObrasValidas = _todasObrasCache.Select(o => o.Id).ToHashSet();
+                var obrasComOcorrencia = new HashSet<int>();
+
+                foreach (var el in ocorrenciasJson)
+                {
+                    bool resolvida = false;
+                    int obraId = 0;
+                    int ocorrenciaId = 0;
+
+                    foreach (var prop in el.EnumerateObject())
+                    {
+                        if (prop.Name.Equals("resolvida", StringComparison.OrdinalIgnoreCase) &&
+                            prop.Value.ValueKind == JsonValueKind.True)
+                        {
+                            resolvida = true;
+                        }
+                        else if (prop.Name.Equals("obraId", StringComparison.OrdinalIgnoreCase) &&
+                                 prop.Value.ValueKind == JsonValueKind.Number)
+                        {
+                            obraId = prop.Value.GetInt32();
+                        }
+                        else if (prop.Name.Equals("id", StringComparison.OrdinalIgnoreCase) &&
+                                 prop.Value.ValueKind == JsonValueKind.Number)
+                        {
+                            ocorrenciaId = prop.Value.GetInt32();
+                        }
+                    }
+
+                    if (!resolvida &&
+                        !(ocorrenciaId > 0 && _sessao.OcorrenciasResolvidasLocalmente.Contains(ocorrenciaId)) &&
+                        !(obraId > 0 && _sessao.ObrasConcluidasLocalmente.Contains(obraId)) &&
+                        obraId > 0 && idsObrasValidas.Contains(obraId))
+                    {
+                        obrasComOcorrencia.Add(obraId);
+                    }
+                }
+
+                if (ocorrenciasJson.Count == 0)
+                {
+                    foreach (var o in _todasObrasCache.Where(x => x.TemOcorrencia && !_sessao.ObrasConcluidasLocalmente.Contains(x.Id)))
+                    {
+                        obrasComOcorrencia.Add(o.Id);
+                    }
+                }
+
+                _obrasComOcorrenciaAberta = obrasComOcorrencia;
 
                 ContagemTodas = _todasObrasCache.Count;
-                ContagemOcorrencia = _todasObrasCache.Count(o => o.TemOcorrencia);
-                ContagemAndamento = _todasObrasCache.Count(o => !o.TemOcorrencia &&
-                    !string.Equals(o.Status, "Concluída", StringComparison.OrdinalIgnoreCase) &&
-                    !string.Equals(o.Status, "Concluida", StringComparison.OrdinalIgnoreCase));
+                ContagemOcorrencia = _todasObrasCache.Count(ObraTemOcorrenciaReal);
+                ContagemConcluidas = _todasObrasCache.Count(o => !ObraTemOcorrenciaReal(o) && ObraConcluida(o));
+                ContagemAndamento = _todasObrasCache.Count(o => !ObraTemOcorrenciaReal(o) && !ObraConcluida(o));
 
                 AplicarFiltros();
             }
@@ -130,13 +195,15 @@ namespace MoveisMedeirosMobile.ViewModels
 
             if (FiltroAtual == "Em Andamento")
             {
-                query = query.Where(o => !o.TemOcorrencia &&
-                    !string.Equals(o.Status, "Concluída", StringComparison.OrdinalIgnoreCase) &&
-                    !string.Equals(o.Status, "Concluida", StringComparison.OrdinalIgnoreCase));
+                query = query.Where(o => !ObraTemOcorrenciaReal(o) && !ObraConcluida(o));
             }
             else if (FiltroAtual == "Com Ocorrência")
             {
-                query = query.Where(o => o.TemOcorrencia);
+                query = query.Where(ObraTemOcorrenciaReal);
+            }
+            else if (FiltroAtual == "Concluídas")
+            {
+                query = query.Where(o => !ObraTemOcorrenciaReal(o) && ObraConcluida(o));
             }
 
             if (!string.IsNullOrWhiteSpace(TextoBusca))
@@ -154,6 +221,17 @@ namespace MoveisMedeirosMobile.ViewModels
                 string telefone = !string.IsNullOrWhiteSpace(o.Cliente?.Telefone) ? o.Cliente.Telefone : "Sem telefone";
                 string responsavel = !string.IsNullOrWhiteSpace(o.Montador?.Nome) ? o.Montador.Nome : $"Arq. #{o.ArquitetoId}";
 
+                bool temOcorrencia = ObraTemOcorrenciaReal(o);
+                bool concluida = ObraConcluida(o);
+
+                string statusTexto = temOcorrencia
+                    ? "● Com Ocorrência"
+                    : (concluida ? "● Concluída" : "● Em Andamento");
+
+                string corBorda = temOcorrencia ? "#B91C1C" : (concluida ? "#1D4ED8" : "#15803D");
+                string corFundo = temOcorrencia ? "#FEE2E2" : (concluida ? "#DBEAFE" : "#DCFCE7");
+                string corTexto = temOcorrencia ? "#B91C1C" : (concluida ? "#1D4ED8" : "#15803D");
+
                 ObrasFiltradas.Add(new ObraCardItem
                 {
                     Id = o.Id,
@@ -161,11 +239,11 @@ namespace MoveisMedeirosMobile.ViewModels
                     TituloObra = o.NomeClienteExibicao,
                     TelefoneEArquiteto = $"{telefone} • {responsavel}",
                     Endereco = o.Cliente?.Endereco ?? "Endereço não informado",
-                    StatusTexto = o.TemOcorrencia ? "● Com Ocorrência" : "● Em Andamento",
-                    CorBordaLateral = o.TemOcorrencia ? "#B91C1C" : "#15803D",
-                    CorBadgeFundo = o.TemOcorrencia ? "#FEE2E2" : "#DCFCE7",
-                    CorBadgeTexto = o.TemOcorrencia ? "#B91C1C" : "#15803D",
-                    TextoBotaoAcao = _sessao.EhEscritorio ? "📄 Ver Detalhes / Anexar PDF" : "📄 Ver Detalhes / Iniciar PDF"
+                    StatusTexto = statusTexto,
+                    CorBordaLateral = corBorda,
+                    CorBadgeFundo = corFundo,
+                    CorBadgeTexto = corTexto,
+                    TextoBotaoAcao = _sessao.EhEscritorio ? "Ver Detalhes / Anexar PDF" : "Ver Detalhes / Iniciar PDF"
                 });
             }
         }
