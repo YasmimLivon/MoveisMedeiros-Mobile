@@ -18,8 +18,8 @@ namespace MoveisMedeirosMobile.Services
             _sessao = sessao;
 
             var baseUrl = DeviceInfo.Platform == DevicePlatform.Android
-                ? $"http://10.0.2.2:{PortaApi}/api/"
-                : $"http://localhost:{PortaApi}/api/";
+            ? $"https://medeirosapi-a8esasd5fuaqg5bj.brazilsouth-01.azurewebsites.net/api/"
+            : $"http://localhost:{PortaApi}/api/";
 
             _httpClient = new HttpClient
             {
